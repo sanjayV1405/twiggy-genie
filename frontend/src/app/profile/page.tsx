@@ -119,25 +119,28 @@ export default function ProfilePage() {
 
   if (!token || !profile) {
     return (
-      <div className="mx-auto max-w-md space-y-5">
+      <div className="animate-rise-in mx-auto max-w-md space-y-6 py-4">
         <div className="text-center">
-          <h1 className="text-3xl font-extrabold text-ink">
-            {mode === "login" ? "Sign in" : "Create account"}
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-mint">
+            Account &amp; Safety Profile
+          </p>
+          <h1 className="mt-1.5 text-3xl font-extrabold tracking-[-0.03em] text-ink">
+            {mode === "login" ? "Welcome back" : "Create your profile"}
           </h1>
-          <p className="mt-1 text-sm text-ink-muted">
-            Your diet, allergens, and budget stay protected on the server.
+          <p className="mt-1.5 text-sm text-ink-muted">
+            Your diet, allergens, and budget are enforced securely on the server.
           </p>
         </div>
 
         <GlassCard strong className="p-6">
-          <div className="mb-5 flex rounded-full bg-slate-100 p-1">
+          <div className="mb-5 flex rounded-full bg-black/[0.04] p-1">
             {(["login", "register"] as const).map((m) => (
               <button
                 key={m}
                 type="button"
                 onClick={() => setMode(m)}
-                className={`flex-1 rounded-full py-2 text-xs font-semibold capitalize transition ${
-                  mode === m ? "accent-gradient text-white shadow-accent" : "text-ink-muted"
+                className={`flex-1 rounded-full py-2 text-xs font-bold capitalize transition-all ${
+                  mode === m ? "bg-ink text-white shadow-glass-hover" : "text-ink-muted"
                 }`}
               >
                 {m}
@@ -145,37 +148,50 @@ export default function ProfilePage() {
             ))}
           </div>
 
-          {error && <div className="mb-4"><ErrorBanner message={error} /></div>}
+          {error && (
+            <div className="mb-4">
+              <ErrorBanner message={error} />
+            </div>
+          )}
 
           <form onSubmit={handleAuth} className="space-y-4">
             {mode === "register" && (
               <input
+                id="auth-display-name"
+                name="display_name"
                 type="text"
+                autoComplete="name"
                 required
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="Display name"
-                className="w-full rounded-2xl bg-white/90 px-4 py-3 text-sm ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                className="w-full rounded-2xl bg-white/95 px-4 py-3 text-sm font-medium text-ink ring-1 ring-black/[0.08] focus:outline-none focus:ring-2 focus:ring-coral/45"
               />
             )}
             <input
+              id="auth-email"
+              name="email"
               type="email"
+              autoComplete="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Email address"
-              className="w-full rounded-2xl bg-white/90 px-4 py-3 text-sm ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+              className="w-full rounded-2xl bg-white/95 px-4 py-3 text-sm font-medium text-ink ring-1 ring-black/[0.08] focus:outline-none focus:ring-2 focus:ring-coral/45"
             />
             <input
+              id="auth-password"
+              name="password"
               type="password"
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
               required
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Password (min 8 chars)"
-              className="w-full rounded-2xl bg-white/90 px-4 py-3 text-sm ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400"
+              className="w-full rounded-2xl bg-white/95 px-4 py-3 text-sm font-medium text-ink ring-1 ring-black/[0.08] focus:outline-none focus:ring-2 focus:ring-coral/45"
             />
-            <GradientButton type="submit" disabled={busy} className="w-full py-3">
+            <GradientButton type="submit" disabled={busy} className="w-full py-3.5">
               {busy ? "Please wait…" : mode === "login" ? "Sign in" : "Create account"}
             </GradientButton>
           </form>
@@ -186,15 +202,20 @@ export default function ProfilePage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="animate-rise-in flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-extrabold text-ink">Profile &amp; Preferences</h1>
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-mint">
+            Personalized Safety
+          </p>
+          <h1 className="mt-1 text-3xl font-extrabold tracking-[-0.03em] text-ink">
+            Profile &amp; Preferences
+          </h1>
           <p className="text-sm text-ink-muted">{profile.email}</p>
         </div>
         <button
           type="button"
           onClick={logout}
-          className="rounded-full bg-white/80 px-4 py-2 text-xs font-semibold text-rose-600 ring-1 ring-rose-200 hover:bg-rose-50"
+          className="rounded-full bg-white/85 px-4 py-2 text-xs font-bold text-rose-600 ring-1 ring-rose-200 transition hover:bg-rose-50"
         >
           Sign out
         </button>
@@ -202,7 +223,7 @@ export default function ProfilePage() {
 
       {error && <ErrorBanner message={error} />}
       {msg && (
-        <div className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 ring-1 ring-emerald-200">
+        <div className="animate-rise-in rounded-2xl bg-emerald-50/90 px-4 py-3 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200/80">
           {msg}
         </div>
       )}
@@ -211,20 +232,24 @@ export default function ProfilePage() {
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-bold text-ink-muted">Display Name</label>
+              <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">
+                Display Name
+              </label>
               <input
                 type="text"
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
-                className="mt-1 w-full rounded-2xl bg-white/90 px-4 py-2.5 text-sm ring-1 ring-slate-200"
+                className="mt-1.5 w-full rounded-2xl bg-white/95 px-4 py-2.5 text-sm font-medium text-ink ring-1 ring-black/[0.08] focus:outline-none focus:ring-2 focus:ring-coral/45"
               />
             </div>
             <div>
-              <label className="text-xs font-bold text-ink-muted">City</label>
+              <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">
+                City
+              </label>
               <select
                 value={city}
                 onChange={(e) => setCity(e.target.value)}
-                className="mt-1 w-full rounded-2xl bg-white/90 px-4 py-2.5 text-sm ring-1 ring-slate-200"
+                className="mt-1.5 w-full rounded-2xl bg-white/95 px-4 py-2.5 text-sm font-medium text-ink ring-1 ring-black/[0.08] focus:outline-none focus:ring-2 focus:ring-coral/45"
               >
                 {CITIES.map((c) => (
                   <option key={c} value={c}>
@@ -237,11 +262,13 @@ export default function ProfilePage() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-bold text-ink-muted">Diet</label>
+              <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">
+                Diet
+              </label>
               <select
                 value={diet}
                 onChange={(e) => setDiet(e.target.value as DietType)}
-                className="mt-1 w-full rounded-2xl bg-white/90 px-4 py-2.5 text-sm ring-1 ring-slate-200"
+                className="mt-1.5 w-full rounded-2xl bg-white/95 px-4 py-2.5 text-sm font-medium text-ink ring-1 ring-black/[0.08] focus:outline-none focus:ring-2 focus:ring-coral/45"
               >
                 {DIETS.map((d) => (
                   <option key={d} value={d}>
@@ -251,29 +278,35 @@ export default function ProfilePage() {
               </select>
             </div>
             <div>
-              <label className="text-xs font-bold text-ink-muted">Budget (INR)</label>
+              <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">
+                Budget (INR)
+              </label>
               <input
                 type="number"
                 min={1}
                 value={budget}
                 onChange={(e) => setBudget(e.target.value)}
-                className="mt-1 w-full rounded-2xl bg-white/90 px-4 py-2.5 text-sm ring-1 ring-slate-200"
+                className="tabular-nums mt-1.5 w-full rounded-2xl bg-white/95 px-4 py-2.5 text-sm font-medium text-ink ring-1 ring-black/[0.08] focus:outline-none focus:ring-2 focus:ring-coral/45"
               />
             </div>
           </div>
 
           <div>
-            <label className="text-xs font-bold text-ink-muted">Default Address</label>
+            <label className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">
+              Default Address
+            </label>
             <input
               type="text"
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="mt-1 w-full rounded-2xl bg-white/90 px-4 py-2.5 text-sm ring-1 ring-slate-200"
+              className="mt-1.5 w-full rounded-2xl bg-white/95 px-4 py-2.5 text-sm font-medium text-ink ring-1 ring-black/[0.08] focus:outline-none focus:ring-2 focus:ring-coral/45"
             />
           </div>
 
           <div>
-            <p className="text-xs font-bold text-ink-muted">Declared Allergens</p>
+            <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-ink-muted">
+              Declared Allergens
+            </p>
             <div className="mt-2 flex flex-wrap gap-2">
               {ALLERGEN_OPTIONS.map((a) => {
                 const active = allergens.includes(a);
@@ -282,10 +315,10 @@ export default function ProfilePage() {
                     key={a}
                     type="button"
                     onClick={() => toggleAllergen(a)}
-                    className={`rounded-full px-3.5 py-1.5 text-xs font-semibold capitalize transition ${
+                    className={`rounded-full px-4 py-1.5 text-xs font-semibold capitalize transition-all ${
                       active
-                        ? "bg-amber-500 text-white"
-                        : "bg-white/80 text-ink-muted ring-1 ring-slate-200 hover:bg-white"
+                        ? "accent-gradient text-white shadow-accent"
+                        : "liquid-pill text-ink-muted hover:bg-white hover:text-ink"
                     }`}
                   >
                     {a.replace("_", " ")}
@@ -295,22 +328,24 @@ export default function ProfilePage() {
             </div>
           </div>
 
-          <GradientButton type="submit" disabled={busy}>
+          <GradientButton type="submit" disabled={busy} variant="mint">
             {busy ? "Saving…" : "Save Preferences"}
           </GradientButton>
         </form>
       </GlassCard>
 
       <GlassCard className="p-6">
-        <h2 className="text-base font-bold text-ink">Recent Orders</h2>
+        <h2 className="text-sm font-extrabold uppercase tracking-[0.14em] text-ink-muted">
+          Recent Orders
+        </h2>
         {orders.length === 0 ? (
           <p className="mt-2 text-sm text-ink-muted">No orders placed yet.</p>
         ) : (
-          <ul className="mt-3 divide-y divide-slate-200/60">
+          <ul className="mt-3 divide-y divide-black/[0.06]">
             {orders.map((o) => (
               <li key={o.id} className="flex items-center justify-between py-3 text-sm">
                 <div>
-                  <p className="font-semibold text-ink">
+                  <p className="tabular-nums font-bold text-ink">
                     Order #{o.id.slice(0, 8).toUpperCase()} · ₹{o.total_inr}
                   </p>
                   <p className="text-xs capitalize text-ink-muted">
@@ -319,7 +354,7 @@ export default function ProfilePage() {
                 </div>
                 <Link
                   href={`/orders/${o.id}`}
-                  className="text-xs font-semibold text-indigo-700 hover:underline"
+                  className="text-xs font-bold text-coral hover:underline"
                 >
                   Track →
                 </Link>

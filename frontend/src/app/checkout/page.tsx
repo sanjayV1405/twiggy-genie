@@ -3,7 +3,12 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
-import { ErrorBanner, GlassCard, GradientButton, LoadingSkeleton } from "@/components/ui/Primitives";
+import {
+  ErrorBanner,
+  GlassCard,
+  GradientButton,
+  LoadingSkeleton,
+} from "@/components/ui/Primitives";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import {
@@ -148,7 +153,7 @@ export default function CheckoutPage() {
         <h1 className="text-2xl font-extrabold text-ink">Nothing to preview</h1>
         <p className="mt-2 text-sm text-ink-muted">Add dishes to your cart first.</p>
         <Link href="/restaurants" className="mt-6 inline-block">
-          <GradientButton>Explore Restaurants</GradientButton>
+          <GradientButton>Explore Kitchens</GradientButton>
         </Link>
       </GlassCard>
     );
@@ -159,29 +164,35 @@ export default function CheckoutPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <div>
-        <Link href="/cart" className="text-xs font-semibold text-indigo-700 hover:underline">
+      <div className="animate-rise-in">
+        <Link
+          href="/cart"
+          className="liquid-pill inline-flex items-center rounded-full px-3.5 py-1 text-xs font-semibold text-ink-muted hover:bg-white hover:text-ink"
+        >
           ← Back to Cart
         </Link>
-        <h1 className="mt-2 text-3xl font-extrabold tracking-tight text-ink">
-          Order Preview &amp; Confirmation
+        <h1 className="mt-3 text-3xl font-extrabold tracking-[-0.03em] text-ink">
+          Review &amp; Confirm
         </h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Review exact server-calculated totals before explicitly confirming.
+          Exact server-calculated totals. Nothing is placed until you confirm.
         </p>
       </div>
 
       {error && <ErrorBanner message={error} />}
 
-      <GlassCard strong className="space-y-4 p-6">
-        <div className="flex items-start justify-between gap-3">
+      <GlassCard strong className="animate-rise-delay-1 space-y-4 p-6">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-bold text-ink">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">
+              Kitchen
+            </p>
+            <h2 className="mt-0.5 text-lg font-extrabold text-ink">
               {preview.restaurant?.name ?? "Restaurant"}
             </h2>
             {preview.eta && (
-              <p className="text-xs text-ink-muted">
-                ETA: ~{preview.eta.total_eta_minutes} min{" "}
+              <p className="mt-0.5 text-xs font-medium text-ink-muted">
+                ETA ~{preview.eta.total_eta_minutes} min{" "}
                 {preview.eta.eta_is_estimated
                   ? "(estimated via city centre)"
                   : "(from coordinates)"}
@@ -189,34 +200,39 @@ export default function CheckoutPage() {
             )}
           </div>
           <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold ${
+            className={`rounded-full px-3 py-1 text-xs font-bold ring-1 ${
               preview.is_orderable
-                ? "bg-emerald-50 text-emerald-700"
-                : "bg-rose-50 text-rose-700"
+                ? "bg-emerald-50 text-emerald-800 ring-emerald-200/80"
+                : "bg-rose-50 text-rose-700 ring-rose-200/80"
             }`}
           >
             {preview.is_orderable ? "Ready to confirm" : "Blocked by safety rules"}
           </span>
         </div>
 
-        <ul className="divide-y divide-slate-200/60 border-y border-slate-200/60 text-sm">
+        <ul className="divide-y divide-black/[0.06] border-y border-black/[0.06] text-sm">
           {preview.items.map((it) => (
-            <li key={it.dish_id} className="flex justify-between py-2.5">
-              <span className="text-ink">
-                {it.quantity}× {it.name}
+            <li key={it.dish_id} className="flex justify-between py-3">
+              <span className="font-medium text-ink">
+                <span className="tabular-nums mr-1.5 font-bold text-ink-muted">
+                  {it.quantity}×
+                </span>
+                {it.name}
               </span>
-              <span className="font-semibold text-ink">₹{it.line_total_inr}</span>
+              <span className="tabular-nums font-bold text-ink">
+                ₹{it.line_total_inr}
+              </span>
             </li>
           ))}
         </ul>
 
-        <div className="flex items-center justify-between text-lg font-extrabold text-ink">
+        <div className="flex items-center justify-between text-xl font-extrabold text-ink">
           <span>Final Total</span>
-          <span className="accent-text">₹{preview.total_inr}</span>
+          <span className="tabular-nums accent-text">₹{preview.total_inr}</span>
         </div>
 
         {preview.rejection_reasons.length > 0 && (
-          <div className="rounded-2xl bg-rose-50 p-3.5 text-xs text-rose-800 ring-1 ring-rose-200">
+          <div className="rounded-2xl bg-rose-50 p-4 text-xs text-rose-800 ring-1 ring-rose-200">
             <p className="font-bold">Cannot place order:</p>
             <ul className="mt-1 list-disc space-y-0.5 pl-4">
               {preview.rejection_reasons.map((r) => (
@@ -227,7 +243,7 @@ export default function CheckoutPage() {
         )}
 
         {preview.warnings.length > 0 && (
-          <div className="rounded-2xl bg-amber-50 p-3.5 text-xs text-amber-900 ring-1 ring-amber-200">
+          <div className="rounded-2xl bg-amber-50/90 p-3.5 text-xs text-amber-950 ring-1 ring-amber-200/80">
             {preview.warnings.map((w) => (
               <p key={w}>{w}</p>
             ))}
@@ -240,7 +256,7 @@ export default function CheckoutPage() {
           <div>
             <label
               htmlFor="delivery-address"
-              className="block text-xs font-bold uppercase tracking-wide text-ink-muted"
+              className="block text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted"
             >
               Delivery Address
             </label>
@@ -248,23 +264,31 @@ export default function CheckoutPage() {
               id="delivery-address"
               type="text"
               value={address}
-              disabled={!!issued}
+              disabled={Boolean(issued)}
               onChange={(e) => setAddress(e.target.value)}
               placeholder="e.g., 12 MG Road, Bengaluru"
-              className="mt-1.5 w-full rounded-2xl bg-white/90 px-4 py-3 text-sm text-ink ring-1 ring-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-400 disabled:opacity-60"
+              className="mt-2 w-full rounded-2xl bg-white/95 px-4 py-3 text-sm font-medium text-ink ring-1 ring-black/[0.08] focus:outline-none focus:ring-2 focus:ring-coral/45 disabled:opacity-60"
             />
           </div>
 
-          <div className="rounded-2xl bg-indigo-50/80 px-4 py-3 text-xs text-indigo-900">
+          <div
+            className={`rounded-2xl px-4 py-3 text-xs leading-relaxed ring-1 ${
+              requiresDouble
+                ? "bg-amber-50/90 text-amber-950 ring-amber-200/80"
+                : "bg-emerald-50/85 text-emerald-950 ring-emerald-200/80"
+            }`}
+          >
             {requiresDouble ? (
               <p>
                 <strong>High-value protection:</strong> Your total of{" "}
-                <strong>₹{preview.total_inr}</strong> is strictly above ₹2,000, so{" "}
+                <strong className="tabular-nums">₹{preview.total_inr}</strong> is
+                strictly above ₹2,000, so{" "}
                 <strong>two separate explicit confirmations</strong> are required.
               </p>
             ) : (
               <p>
-                Your total of <strong>₹{preview.total_inr}</strong> requires{" "}
+                Your total of{" "}
+                <strong className="tabular-nums">₹{preview.total_inr}</strong> requires{" "}
                 <strong>one explicit confirmation</strong> before placing.
               </p>
             )}
@@ -274,6 +298,7 @@ export default function CheckoutPage() {
             <GradientButton
               disabled={submitting}
               onClick={() => void handleIssue()}
+              variant="ink"
               className="w-full py-3.5"
             >
               {submitting ? "Preparing…" : "Prepare Secure Confirmation"}
@@ -284,6 +309,7 @@ export default function CheckoutPage() {
             <GradientButton
               disabled={submitting}
               onClick={() => void handleFirstConfirm()}
+              variant="mint"
               className="w-full py-3.5"
             >
               {submitting
@@ -298,6 +324,7 @@ export default function CheckoutPage() {
             <GradientButton
               disabled={submitting}
               onClick={() => void handleSecondConfirm()}
+              variant="mint"
               className="w-full py-3.5"
             >
               {submitting

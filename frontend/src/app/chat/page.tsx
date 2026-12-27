@@ -20,7 +20,7 @@ interface ChatMsg {
 }
 
 const SUGGESTIONS = [
-  "Find vegetarian restaurants in Bengaluru",
+  "Find vegetarian restaurants in Chennai",
   "Show me Jain options under ₹300",
   "What's in my cart?",
   "Preview my order",
@@ -28,14 +28,14 @@ const SUGGESTIONS = [
 
 function ChatContent() {
   const { token, profile } = useAuth();
-  const { refreshCart } = useCart();
+  const { cart, refreshCart } = useCart();
   const searchParams = useSearchParams();
   const [messages, setMessages] = useState<ChatMsg[]>([
     {
       id: "welcome",
       role: "assistant",
       content:
-        "Hi! I'm Twiggy Genie. Tell me what you're craving, your budget, or any dietary preferences, and I'll find safe options for you.",
+        "Hi! I'm Twiggy Genie. Tell me what you're craving, your budget, or any dietary rules—I'll search open kitchens through verified tools and never place an order without your explicit confirmation.",
     },
   ]);
   const [input, setInput] = useState("");
@@ -99,7 +99,10 @@ function ChatContent() {
                   : m
               )
             );
-            if (trace.tool_name === "add_to_cart" || trace.tool_name === "place_order") {
+            if (
+              trace.tool_name === "add_to_cart" ||
+              trace.tool_name === "place_order"
+            ) {
               void refreshCart();
             }
           },
@@ -138,8 +141,12 @@ function ChatContent() {
         }
       );
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to reach Twiggy Genie.");
-      setMessages((prev) => prev.filter((m) => m.id !== asstId || m.content.length > 0));
+      setError(
+        err instanceof Error ? err.message : "Failed to reach Twiggy Genie."
+      );
+      setMessages((prev) =>
+        prev.filter((m) => m.id !== asstId || m.content.length > 0)
+      );
     } finally {
       setActiveTool(null);
       setStreaming(false);
@@ -147,35 +154,73 @@ function ChatContent() {
   }
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-4">
-      <GlassCard strong className="flex items-center justify-between px-5 py-3.5">
-        <div className="flex items-center gap-3">
-          <GenieMascotArt size="sm" />
+    <div className="mx-auto flex max-w-4xl flex-col gap-4 pt-2">
+      {/* Assistant Header */}
+      <GlassCard
+        strong
+        className="animate-rise-in flex flex-wrap items-center justify-between gap-3 px-5 py-3.5"
+      >
+        <div className="flex items-center gap-3.5">
+          <div className="relative">
+            <GenieMascotArt size="sm" thinking={streaming || Boolean(activeTool)} />
+            <span
+              className={`absolute bottom-0 right-0 h-3 w-3 rounded-full ring-2 ring-white ${
+                token ? "bg-emerald-500" : "bg-amber-400"
+              }`}
+            />
+          </div>
           <div>
-            <h1 className="text-sm font-bold text-ink">Twiggy Genie</h1>
-            <p className="flex items-center gap-1.5 text-xs text-ink-muted">
-              <span className="h-2 w-2 rounded-full bg-emerald-500" />
+            <div className="flex items-center gap-2">
+              <h1 className="text-base font-extrabold tracking-tight text-ink">
+                Twiggy Genie
+              </h1>
+              <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 ring-1 ring-emerald-200/80">
+                MCP Active
+              </span>
+            </div>
+            <p className="text-xs font-medium text-ink-muted">
               {profile
-                ? `Online · ${profile.diet} · ${profile.city}`
-                : "Sign in to start ordering"}
+                ? `Protecting ${profile.diet} · ${profile.city}${
+                    profile.allergens.length > 0
+                      ? ` · No ${profile.allergens.join(", ")}`
+                      : ""
+                  }`
+                : "Sign in to enable personalized safety & ordering"}
             </p>
           </div>
         </div>
-        <Link
-          href="/cart"
-          className="rounded-full bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-ink ring-1 ring-indigo-100 hover:bg-white"
-        >
-          View Cart →
-        </Link>
+
+        <div className="flex items-center gap-2">
+          <Link
+            href="/restaurants"
+            className="rounded-full bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-ink-muted ring-1 ring-black/[0.06] transition hover:bg-white hover:text-ink"
+          >
+            Explore
+          </Link>
+          <Link
+            href="/cart"
+            className="tabular-nums inline-flex items-center gap-1.5 rounded-full bg-ink px-4 py-1.5 text-xs font-semibold text-white transition hover:bg-neutral-800"
+          >
+            <span>Cart</span>
+            {cart.item_count > 0 && (
+              <span className="accent-gradient rounded-full px-1.5 py-0.5 text-[10px] font-bold text-white">
+                {cart.item_count} · ₹{cart.subtotal_inr}
+              </span>
+            )}
+          </Link>
+        </div>
       </GlassCard>
 
       {!token && (
-        <GlassCard className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
-          <p className="text-sm text-ink-muted">
-            Sign in or register so Genie can protect your diet, allergies, and cart.
-          </p>
+        <GlassCard className="animate-rise-delay-1 flex flex-wrap items-center justify-between gap-3 px-5 py-4">
+          <div>
+            <p className="text-sm font-bold text-ink">Sign in to start chatting</p>
+            <p className="text-xs text-ink-muted">
+              Authentication protects your dietary rules, allergens, and active cart.
+            </p>
+          </div>
           <Link href="/profile">
-            <GradientButton className="px-4 py-2 text-xs">
+            <GradientButton className="px-5 py-2.5 text-xs">
               Go to Profile →
             </GradientButton>
           </Link>
@@ -184,97 +229,168 @@ function ChatContent() {
 
       {error && <ErrorBanner message={error} />}
 
-      <GlassCard className="flex min-h-[420px] max-h-[60vh] flex-col gap-4 overflow-y-auto p-5">
-        {messages.map((msg) => (
-          <div
-            key={msg.id}
-            className={`flex flex-col ${
-              msg.role === "user" ? "items-end" : "items-start"
-            }`}
-          >
-            {msg.traces && msg.traces.length > 0 && (
-              <div className="mb-2 flex flex-wrap gap-1.5">
-                {msg.traces.map((t) => (
-                  <span
-                    key={`${msg.id}-tr-${t.order}`}
-                    className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-medium ${
-                      t.status === "completed"
-                        ? "bg-emerald-50 text-emerald-700 ring-1 ring-emerald-200/70"
-                        : "bg-amber-50 text-amber-800 ring-1 ring-amber-200/70"
-                    }`}
-                  >
-                    {t.status === "completed" ? "✓" : "!"} {t.summary}
-                  </span>
-                ))}
-              </div>
-            )}
-
+      {/* Conversation Stage */}
+      <GlassCard className="flex min-h-[430px] max-h-[60vh] flex-col gap-5 overflow-y-auto p-5 sm:p-6">
+        {messages.map((msg, idx) => {
+          const isUser = msg.role === "user";
+          const isActiveStream = streaming && idx === messages.length - 1 && !isUser;
+          return (
             <div
-              className={`max-w-[85%] whitespace-pre-wrap rounded-3xl px-4 py-3 text-sm leading-relaxed ${
-                msg.role === "user"
-                  ? "accent-gradient text-white shadow-accent"
-                  : "bg-white/85 text-ink ring-1 ring-white/80"
+              key={msg.id}
+              className={`animate-rise-in flex gap-3 ${
+                isUser ? "justify-end" : "justify-start"
               }`}
             >
-              {msg.content || (streaming ? "Thinking…" : "")}
-            </div>
-          </div>
-        ))}
+              {!isUser && (
+                <div className="mt-1 hidden sm:block">
+                  <GenieMascotArt size="xs" thinking={isActiveStream} />
+                </div>
+              )}
 
+              <div
+                className={`flex max-w-[88%] flex-col sm:max-w-[78%] ${
+                  isUser ? "items-end" : "items-start"
+                }`}
+              >
+                {/* Truthful verified MCP tool trace pills */}
+                {msg.traces && msg.traces.length > 0 && (
+                  <div className="mb-2 flex flex-wrap gap-1.5">
+                    {msg.traces.map((t) => (
+                      <span
+                        key={`${msg.id}-tr-${t.order}`}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold backdrop-blur-sm ${
+                          t.status === "completed"
+                            ? "bg-emerald-50/90 text-emerald-800 ring-1 ring-emerald-200/80"
+                            : "bg-amber-50/90 text-amber-900 ring-1 ring-amber-200/80"
+                        }`}
+                      >
+                        <span
+                          className={`inline-flex h-4 w-4 items-center justify-center rounded-full text-[10px] font-bold ${
+                            t.status === "completed"
+                              ? "bg-emerald-200/80 text-emerald-900"
+                              : "bg-amber-200/80 text-amber-900"
+                          }`}
+                        >
+                          {t.status === "completed" ? "✓" : "!"}
+                        </span>
+                        {t.summary}
+                      </span>
+                    ))}
+                  </div>
+                )}
+
+                <div
+                  className={`whitespace-pre-wrap rounded-[22px] px-4 py-3 text-sm leading-relaxed ${
+                    isUser
+                      ? "rounded-br-md bg-ink text-white shadow-glass-hover"
+                      : "rounded-bl-md bg-white/88 text-ink ring-1 ring-black/[0.05] shadow-sm"
+                  }`}
+                >
+                  {msg.content ? (
+                    <>
+                      {msg.content}
+                      {isActiveStream && (
+                        <span className="ml-1 inline-block h-4 w-1.5 animate-pulse rounded-full bg-mint align-middle" />
+                      )}
+                    </>
+                  ) : isActiveStream ? (
+                    <span className="inline-flex items-center gap-2 text-ink-muted">
+                      <span className="flex gap-1">
+                        <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-mint" />
+                        <span
+                          className="h-1.5 w-1.5 animate-bounce rounded-full bg-citrus"
+                          style={{ animationDelay: "0.12s" }}
+                        />
+                        <span
+                          className="h-1.5 w-1.5 animate-bounce rounded-full bg-coral"
+                          style={{ animationDelay: "0.24s" }}
+                        />
+                      </span>
+                      <span className="text-xs font-medium">Thinking…</span>
+                    </span>
+                  ) : (
+                    ""
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+
+        {/* Live MCP Tool Execution Indicator */}
         {activeTool && (
-          <div className="inline-flex w-fit items-center gap-2 rounded-full bg-indigo-50 px-3.5 py-1.5 text-xs font-medium text-indigo-700 ring-1 ring-indigo-200/70">
-            <span className="h-2 w-2 animate-bounce rounded-full bg-indigo-500" />
-            {activeTool}
+          <div className="animate-rise-in flex items-center gap-3 pl-0 sm:pl-11">
+            <div className="thinking-shimmer inline-flex items-center gap-2.5 rounded-full px-4 py-2 text-xs font-semibold text-emerald-900 ring-1 ring-emerald-200/80 shadow-sm">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-emerald-600" />
+              </span>
+              {activeTool}
+            </div>
           </div>
         )}
         <div ref={endRef} />
       </GlassCard>
 
-      <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1">
+      {/* Suggestion Chips */}
+      <div className="no-scrollbar flex gap-2 overflow-x-auto pb-0.5">
         {SUGGESTIONS.map((s) => (
           <button
             key={s}
             type="button"
             disabled={streaming || !token}
             onClick={() => void sendMessage(s)}
-            className="shrink-0 rounded-full bg-white/75 px-3.5 py-1.5 text-xs font-medium text-ink-muted ring-1 ring-white/80 backdrop-blur-md transition hover:bg-white hover:text-indigo-700 disabled:opacity-50"
+            className="liquid-pill ease-spring shrink-0 rounded-full px-4 py-2 text-xs font-semibold text-graphite-muted transition-all duration-200 hover:-translate-y-0.5 hover:bg-white hover:text-graphite disabled:cursor-not-allowed disabled:opacity-75"
           >
             {s}
           </button>
         ))}
       </div>
 
+      {/* Floating Glass Composer */}
       <form
         onSubmit={(e) => {
           e.preventDefault();
           void sendMessage(input);
         }}
-        className="liquid-glass-strong flex items-center gap-2 rounded-full p-2 pl-5"
+        className="liquid-glass-strong flex items-center gap-2 rounded-full p-2 pl-5 transition-all focus-within:ring-2 focus-within:ring-coral/35"
       >
         <input
+          id="genie-message"
+          name="message"
           type="text"
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Ask Genie for restaurants, menus, or cart help…"
+          placeholder="Ask Genie for restaurants, menus, dietary checks, or cart help…"
           disabled={streaming}
-          className="w-full bg-transparent text-sm text-ink placeholder:text-slate-400 focus:outline-none"
+          className="w-full min-w-0 bg-transparent text-sm font-medium text-ink placeholder:text-ink-muted/60 focus:outline-none"
           aria-label="Message Twiggy Genie"
         />
         <GradientButton
           type="submit"
           disabled={streaming || !input.trim() || !token}
-          className="shrink-0 px-5 py-2.5 text-xs"
+          className="shrink-0 px-5 py-2.5 text-xs sm:text-sm"
         >
-          {streaming ? "Sending…" : "Send ↑"}
+          {streaming ? "Thinking…" : "Send ↑"}
         </GradientButton>
       </form>
+
+      <p className="text-center text-[11px] font-medium text-ink-muted/80">
+        Live status pills reflect verified ordering tool checks. Orders are never placed automatically.
+      </p>
     </div>
   );
 }
 
 export default function ChatPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-sm text-ink-muted">Loading Genie…</div>}>
+    <Suspense
+      fallback={
+        <div className="p-10 text-center text-sm font-medium text-ink-muted">
+          Warming up Twiggy Genie…
+        </div>
+      }
+    >
       <ChatContent />
     </Suspense>
   );

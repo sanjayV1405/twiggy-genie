@@ -30,74 +30,33 @@ export function BackendHealthCard() {
   }, []);
 
   return (
-    <section className="rounded-xl border border-neutral-200 bg-white p-6 shadow-sm">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <h2 className="text-sm font-semibold uppercase tracking-wide text-neutral-500">
-            Backend Status
-          </h2>
-          <p className="mt-1 text-xs text-neutral-400 break-all">{API_BASE_URL}/health</p>
+    <section className="surface-card rounded-2xl px-5 py-3.5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <span
+            className={`h-2.5 w-2.5 shrink-0 rounded-full ${
+              state.kind === "loading"
+                ? "animate-pulse bg-neutral-300"
+                : state.kind === "ready" && state.data.status === "ok"
+                  ? "bg-emerald-600"
+                  : state.kind === "ready"
+                    ? "bg-amber-500"
+                    : "bg-rose-500"
+            }`}
+          />
+          <span className="text-xs font-semibold text-graphite">
+            {state.kind === "loading"
+              ? "Checking API status…"
+              : state.kind === "ready"
+                ? `Live API ${state.data.status} · Database ${state.data.database.status}`
+                : "Backend currently unreachable"}
+          </span>
         </div>
 
-        {state.kind === "loading" && (
-          <span className="rounded-full bg-neutral-100 px-3 py-1 text-xs font-medium text-neutral-600">
-            Checking...
-          </span>
-        )}
-        {state.kind === "ready" && (
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-medium ${
-              state.data.status === "ok"
-                ? "bg-emerald-50 text-emerald-700"
-                : "bg-amber-50 text-amber-700"
-            }`}
-          >
-            {state.data.status === "ok" ? "Healthy" : "Degraded"}
-          </span>
-        )}
-        {state.kind === "error" && (
-          <span className="rounded-full bg-red-50 px-3 py-1 text-xs font-medium text-red-700">
-            Unreachable
-          </span>
-        )}
+        <span className="text-[11px] font-medium text-graphite-muted break-all">
+          {API_BASE_URL}/health
+        </span>
       </div>
-
-      {state.kind === "ready" && (
-        <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-neutral-100 pt-4 text-sm">
-          <div>
-            <dt className="text-neutral-500">Service</dt>
-            <dd className="font-medium text-neutral-900">
-              {state.data.service} v{state.data.version}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-neutral-500">Environment</dt>
-            <dd className="font-medium text-neutral-900">{state.data.environment}</dd>
-          </div>
-          <div>
-            <dt className="text-neutral-500">Database</dt>
-            <dd
-              className={`font-medium ${
-                state.data.database.status === "connected"
-                  ? "text-emerald-700"
-                  : "text-amber-700"
-              }`}
-            >
-              {state.data.database.status}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-neutral-500">Dialect</dt>
-            <dd className="font-medium text-neutral-900">{state.data.database.dialect}</dd>
-          </div>
-        </dl>
-      )}
-
-      {state.kind === "error" && (
-        <p className="mt-4 border-t border-neutral-100 pt-4 text-sm text-red-600">
-          {state.message}. Start the FastAPI server and refresh this page.
-        </p>
-      )}
     </section>
   );
 }

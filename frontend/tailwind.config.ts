@@ -9,10 +9,14 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        ink: "#0F172A",
-        "ink-muted": "#475569",
-        "mist-blue": "#EEF2FF",
-        lavender: "#F3E8FF",
+        pearl: "#FAF8F5",
+        graphite: "#171717",
+        "graphite-muted": "#646464",
+        ink: "#171717",
+        "ink-muted": "#646464",
+        coral: "#F95738",
+        citrus: "#F59E0B",
+        mint: "#15803D",
       },
       fontFamily: {
         sans: [
@@ -20,19 +24,19 @@ const config: Config = {
           "BlinkMacSystemFont",
           "SF Pro Display",
           "Segoe UI",
+          "Roboto",
           "system-ui",
           "sans-serif",
         ],
       },
       borderRadius: {
-        card: "24px",
+        card: "20px",
       },
       boxShadow: {
-        glass:
-          "0 12px 36px rgba(99, 102, 241, 0.10), 0 2px 8px rgba(15, 23, 42, 0.04)",
-        "glass-hover":
-          "0 18px 44px rgba(99, 102, 241, 0.16), 0 4px 12px rgba(15, 23, 42, 0.06)",
-        accent: "0 10px 24px rgba(99, 102, 241, 0.28)",
+        glass: "0 4px 18px -6px rgba(23, 23, 23, 0.07)",
+        "glass-hover": "0 16px 34px -14px rgba(23, 23, 23, 0.16)",
+        accent: "0 8px 20px -6px rgba(249, 87, 56, 0.42)",
+        mint: "0 8px 18px -6px rgba(21, 128, 61, 0.34)",
       },
     },
   },
