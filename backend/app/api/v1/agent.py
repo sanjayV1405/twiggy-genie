@@ -102,6 +102,10 @@ async def agent_chat(
                 user_message=payload.message,
             ),
             media_type="text/event-stream",
+            headers={
+                "Cache-Control": "no-cache",
+                "X-Accel-Buffering": "no",
+            },
         )
 
     return await agent.run_chat(

@@ -286,6 +286,8 @@ def test_sse_streaming_emits_real_tool_and_final_events(
         )
         assert resp.status_code == 200
         assert "text/event-stream" in resp.headers["content-type"]
+        assert resp.headers.get("cache-control") == "no-cache"
+        assert resp.headers.get("x-accel-buffering") == "no"
         text = resp.text
         assert "event: tool_started" in text
         assert "event: tool_completed" in text

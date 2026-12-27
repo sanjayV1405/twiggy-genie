@@ -5,7 +5,7 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -94,6 +94,20 @@ class Settings(BaseSettings):
                 "DATABASE_URL must use a supported PostgreSQL or SQLite scheme"
             )
         return cleaned
+
+    @model_validator(mode="after")
+    def validate_production_secret(self) -> "Settings":
+        if self.app_env == "production":
+            key = self.app_secret_key.strip()
+            if (
+                len(key) < 32
+                or key == "dev-only-insecure-secret-change-me-32chars"
+                or key.lower().startswith("replace")
+            ):
+                raise ValueError(
+                    "APP_SECRET_KEY must be a non-default secret of at least 32 characters in production"
+                )
+        return self
 
     @property
     def cors_origins_list(self) -> list[str]:
