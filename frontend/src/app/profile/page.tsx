@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import {
   ErrorBanner,
   GlassCard,
@@ -120,8 +121,9 @@ export default function ProfilePage() {
   if (!token || !profile) {
     return (
       <div className="animate-rise-in mx-auto max-w-md space-y-6 py-4">
-        <div className="text-center">
-          <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-graphite">
+        <div className="flex flex-col items-center text-center">
+          <BrandLogo size="lg" stacked />
+          <h1 className="mt-3 text-2xl font-extrabold tracking-[-0.03em] text-graphite">
             {mode === "login" ? "Welcome back" : "Create your account"}
           </h1>
           <p className="mt-1.5 text-sm text-graphite-muted">

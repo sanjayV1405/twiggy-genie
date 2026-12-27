@@ -1,5 +1,8 @@
+import Image from "next/image";
+
 /**
- * Canonical Twiggy Genie brand mark & wordmark — Signature Red (#C94B4B).
+ * Official Twiggy Genie brand identity.
+ * Uses the provided logo & standalone emblem preserving original proportions, colors, and typography.
  */
 export function BrandMark({
   size = "md",
@@ -9,24 +12,17 @@ export function BrandMark({
   className?: string;
 }) {
   const dim =
-    size === "sm"
-      ? "h-8 w-8 rounded-[10px]"
-      : size === "lg"
-        ? "h-12 w-12 rounded-2xl"
-        : "h-9 w-9 rounded-[12px]";
+    size === "sm" ? "h-8 w-8" : size === "lg" ? "h-14 w-14" : "h-10 w-10";
   return (
-    <span
-      className={`inline-flex shrink-0 items-center justify-center bg-brand shadow-[0_6px_14px_-5px_rgba(201,75,75,0.45)] ${dim} ${className}`}
-      aria-hidden="true"
-    >
-      <svg viewBox="0 0 64 64" className="h-[78%] w-[78%]" fill="none">
-        <path d="M15 43c0-9.6 7.6-17 17-17s17 7.4 17 17H15z" fill="#FFFFFF" />
-        <rect x="11" y="45.5" width="42" height="5" rx="2.5" fill="#FFFFFF" />
-        <path
-          d="M32 8l2.2 5.9L40 16l-5.8 2.1L32 24l-2.2-5.9L24 16l5.8-2.1z"
-          fill="#FFFFFF"
-        />
-      </svg>
+    <span className={`relative inline-flex shrink-0 items-center justify-center ${dim} ${className}`}>
+      <Image
+        src="/images/twiggy-genie-emblem.png"
+        alt="Twiggy Genie"
+        width={64}
+        height={64}
+        priority
+        className="h-full w-full object-contain"
+      />
     </span>
   );
 }
@@ -34,17 +30,44 @@ export function BrandMark({
 export function BrandLogo({
   size = "md",
   showTagline = false,
+  stacked = false,
 }: {
   size?: "sm" | "md" | "lg";
   showTagline?: boolean;
+  stacked?: boolean;
 }) {
+  if (stacked) {
+    const w = size === "lg" ? 180 : size === "sm" ? 104 : 136;
+    const h = Math.round(w * (696 / 900));
+    return (
+      <span className="inline-flex flex-col items-center gap-1">
+        <Image
+          src="/images/twiggy-genie-logo.png"
+          alt="Twiggy Genie"
+          width={w}
+          height={h}
+          priority
+          className="h-auto object-contain"
+          style={{ width: w, height: "auto" }}
+        />
+        {showTagline && (
+          <span className="text-[11px] font-medium text-graphite-muted">
+            Fresh food, effortlessly ordered
+          </span>
+        )}
+      </span>
+    );
+  }
+
+  // Compact horizontal navbar / footer lockup: standalone emblem + matching serif wordmark
+  const markSize = size === "sm" ? "sm" : size === "lg" ? "lg" : "md";
   return (
-    <span className="inline-flex items-center gap-2.5">
-      <BrandMark size={size} />
+    <span className="inline-flex items-center gap-2">
+      <BrandMark size={markSize} />
       <span className="flex flex-col leading-none">
         <span
-          className={`font-extrabold tracking-[-0.03em] text-graphite ${
-            size === "lg" ? "text-xl" : size === "sm" ? "text-sm" : "text-[16px]"
+          className={`font-serif font-extrabold tracking-[-0.02em] text-[#1E1E1E] ${
+            size === "lg" ? "text-xl" : size === "sm" ? "text-sm" : "text-[17px]"
           }`}
         >
           Twiggy <span className="text-brand">Genie</span>

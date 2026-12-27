@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
+import { BrandLogo } from "@/components/ui/BrandLogo";
 import { FoodImage } from "@/components/ui/FoodImage";
 import { CeramicPlate, OfflineStateCard } from "@/components/ui/LiquidGlass";
 import { GradientButton, LoadingSkeleton } from "@/components/ui/Primitives";
@@ -119,6 +120,9 @@ export default function HomePage() {
       <section className="animate-rise-in overflow-hidden rounded-[24px] border border-line bg-white shadow-[0_6px_26px_-12px_rgba(41,41,41,0.08)]">
         <div className="grid items-center gap-8 p-6 sm:p-9 lg:grid-cols-[1.12fr_0.88fr] lg:p-11">
           <div className="space-y-5">
+            <div className="flex items-center">
+              <BrandLogo size="sm" />
+            </div>
             <h1 className="text-3xl font-extrabold leading-[1.08] tracking-[-0.03em] text-graphite sm:text-5xl">
               Fresh food, <span className="text-brand">ordered simply.</span>
             </h1>
