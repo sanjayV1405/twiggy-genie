@@ -64,7 +64,7 @@ export default function RestaurantDetailPage() {
   async function handleAdd(dishId: string, dishName: string) {
     setFeedback(null);
     if (!token) {
-      setFeedback({ kind: "err", text: "Please sign in on the Profile page first." });
+      setFeedback({ kind: "err", text: "Please sign in first to add items to your cart." });
       return;
     }
     try {
@@ -73,7 +73,7 @@ export default function RestaurantDetailPage() {
     } catch (err: unknown) {
       setFeedback({
         kind: "err",
-        text: err instanceof Error ? err.message : "Could not add dish.",
+        text: err instanceof Error ? err.message : "Could not add this dish.",
       });
     }
   }
@@ -111,13 +111,13 @@ export default function RestaurantDetailPage() {
           ← Back to Explore
         </Link>
         <OfflineStateCard
-          title="Couldn't load this restaurant menu"
-          message="The restaurant service is temporarily unreachable. Please try again or return to Explore."
+          title="Couldn't load this menu"
+          message="Please try again or go back to browse other restaurants."
           onRetry={() => setRetryKey((k) => k + 1)}
           action={
             <Link
               href="/restaurants"
-              className="liquid-pill rounded-full px-5 py-2.5 text-xs font-bold text-graphite hover:bg-neutral-50"
+              className="btn-blush rounded-full px-5 py-2.5 text-xs font-bold"
             >
               Back to Explore
             </Link>
@@ -138,8 +138,7 @@ export default function RestaurantDetailPage() {
         ← Back to Explore
       </Link>
 
-      {/* Real Photography Restaurant Header */}
-      <article className="surface-card animate-rise-in overflow-hidden rounded-[24px]">
+      <article className="surface-card animate-rise-in overflow-hidden rounded-[22px]">
         <CuisineVisualBanner
           cuisine={r.cuisine}
           seed={r.id}
@@ -154,27 +153,26 @@ export default function RestaurantDetailPage() {
             <span>
               {r.city} · {r.cuisine} · {"₹".repeat(r.price_band)} · {r.open_hours}
             </span>
-            <span className="tabular-nums rounded-full bg-pearl px-3 py-1 text-xs font-bold text-graphite ring-1 ring-black/[0.06]">
+            <span className="tabular-nums rounded-full border border-line bg-pearl px-3 py-1 text-xs font-bold text-graphite">
               ~{r.estimated_eta_minutes} min{r.eta_is_estimated ? " (est.)" : ""}
             </span>
           </div>
-          {/* Rendered strictly as plain text — never HTML */}
+          {/* Rendered strictly as plain text */}
           <p className="max-w-3xl text-sm leading-relaxed text-graphite-muted">
             {r.description}
           </p>
         </div>
       </article>
 
-      <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs leading-relaxed text-amber-950">
-        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-200/70 text-[11px] font-bold">
-          !
+      <div className="flex items-start gap-2.5 rounded-2xl border border-line bg-white px-4 py-3 text-xs leading-relaxed text-graphite-muted">
+        <span className="mt-0.5 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-blush text-[11px] font-bold text-brand">
+          i
         </span>
         <p>
-          <strong>Allergen notice:</strong> {menu.safety_note}
+          <strong className="text-graphite">Allergen information:</strong> {menu.safety_note}
         </p>
       </div>
 
-      {/* Menu Filters */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-xl font-extrabold tracking-tight text-graphite">
           Menu ({menu.dishes.length})
@@ -187,18 +185,20 @@ export default function RestaurantDetailPage() {
               onClick={() => setDietFilter(d)}
               className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                 dietFilter === d
-                  ? "bg-graphite text-white"
-                  : "border border-black/[0.08] bg-white text-graphite-muted hover:text-graphite"
+                  ? "bg-brand text-white"
+                  : "border border-line bg-white text-graphite-muted hover:text-graphite"
               }`}
             >
               {d ? d.charAt(0).toUpperCase() + d.slice(1) : "All"}
             </button>
           ))}
           <select
+            id="menu-max-price"
+            name="maxPrice"
             value={maxPrice}
             onChange={(e) => setMaxPrice(e.target.value)}
             aria-label="Filter by maximum price"
-            className="rounded-full border border-black/[0.08] bg-white px-3.5 py-1.5 text-xs font-bold text-graphite focus:outline-none"
+            className="rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-bold text-graphite focus:outline-none focus:ring-2 focus:ring-brand/35"
           >
             <option value="">Any price</option>
             <option value="200">Under ₹200</option>
@@ -213,19 +213,18 @@ export default function RestaurantDetailPage() {
           role="status"
           className={`animate-rise-in rounded-2xl px-4 py-3 text-sm font-semibold ${
             feedback.kind === "ok"
-              ? "bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200"
-              : "bg-rose-50 text-rose-800 ring-1 ring-rose-200"
+              ? "border border-success/25 bg-emerald-50 text-success"
+              : "border border-brand/25 bg-blush text-brand-deep"
           }`}
         >
           {feedback.text}
         </div>
       )}
 
-      {/* Dish Cards with Real Photography & Live Qty Controls */}
       <div className="grid gap-4 md:grid-cols-2">
         {menu.dishes.length === 0 ? (
-          <div className="surface-card col-span-full rounded-[20px] p-10 text-center text-sm font-medium text-graphite-muted">
-            No dishes match your active dietary/allergen filters.
+          <div className="surface-card col-span-full rounded-[18px] p-10 text-center text-sm font-medium text-graphite-muted">
+            No dishes match your selected filters.
           </div>
         ) : (
           menu.dishes.map((d) => {
@@ -234,9 +233,9 @@ export default function RestaurantDetailPage() {
             return (
               <article
                 key={d.id}
-                className="group surface-card flex gap-4 rounded-[20px] p-3.5 transition-shadow hover:shadow-glass-hover"
+                className="group surface-card flex gap-4 rounded-[18px] p-3.5 transition-shadow hover:shadow-glass-hover"
               >
-                <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-2xl sm:h-32 sm:w-32">
+                <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-xl sm:h-32 sm:w-32">
                   <FoodImage
                     src={dishImg}
                     alt={d.name}
@@ -253,7 +252,7 @@ export default function RestaurantDetailPage() {
                         ★ {d.rating.toFixed(1)} · {d.prep_minutes}m
                       </span>
                     </div>
-                    <h3 className="truncate text-sm font-extrabold text-graphite sm:text-base">
+                    <h3 className="truncate text-sm font-bold text-graphite sm:text-base">
                       {d.name}
                     </h3>
                     {d.allergens.length > 0 && (
@@ -271,17 +270,17 @@ export default function RestaurantDetailPage() {
                     </span>
 
                     {qty > 0 ? (
-                      <div className="inline-flex items-center rounded-full border border-emerald-600/30 bg-emerald-50">
+                      <div className="inline-flex items-center rounded-full border border-success/30 bg-emerald-50">
                         <button
                           type="button"
                           disabled={busy}
                           onClick={() => void handleQty(d.id, qty - 1)}
                           aria-label={`Decrease ${d.name}`}
-                          className="px-3 py-1 text-sm font-bold text-emerald-800 hover:bg-emerald-100 rounded-l-full"
+                          className="rounded-l-full px-3 py-1 text-sm font-bold text-success hover:bg-emerald-100"
                         >
                           −
                         </button>
-                        <span className="tabular-nums min-w-6 text-center text-xs font-extrabold text-emerald-900">
+                        <span className="tabular-nums min-w-6 text-center text-xs font-extrabold text-success">
                           {qty}
                         </span>
                         <button
@@ -289,7 +288,7 @@ export default function RestaurantDetailPage() {
                           disabled={busy || qty >= 50}
                           onClick={() => void handleQty(d.id, qty + 1)}
                           aria-label={`Increase ${d.name}`}
-                          className="px-3 py-1 text-sm font-bold text-emerald-800 hover:bg-emerald-100 rounded-r-full"
+                          className="rounded-r-full px-3 py-1 text-sm font-bold text-success hover:bg-emerald-100"
                         >
                           +
                         </button>
@@ -299,7 +298,7 @@ export default function RestaurantDetailPage() {
                         type="button"
                         disabled={busy || !r.is_open}
                         onClick={() => void handleAdd(d.id, d.name)}
-                        className="rounded-full border border-[#EE4D2D]/30 bg-orange-50 px-5 py-1.5 text-xs font-extrabold text-[#EE4D2D] transition hover:bg-[#EE4D2D] hover:text-white active:scale-95 disabled:opacity-40"
+                        className="btn-blush rounded-full px-5 py-1.5 text-xs font-extrabold transition active:scale-95 disabled:opacity-40"
                       >
                         ADD
                       </button>
@@ -312,12 +311,11 @@ export default function RestaurantDetailPage() {
         )}
       </div>
 
-      {/* Floating Glass Cart Bar */}
       {cart.item_count > 0 && (
         <div className="fixed inset-x-4 bottom-20 z-30 mx-auto max-w-md md:bottom-6">
           <Link href="/cart">
-            <div className="glass-chrome flex items-center justify-between rounded-full px-5 py-3">
-              <span className="tabular-nums text-sm font-extrabold text-graphite">
+            <div className="glass-chrome flex items-center justify-between rounded-full px-5 py-2.5">
+              <span className="tabular-nums text-sm font-bold text-graphite">
                 {cart.item_count} item(s) · ₹{cart.subtotal_inr}
               </span>
               <GradientButton className="px-5 py-2 text-xs">

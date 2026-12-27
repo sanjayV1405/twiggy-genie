@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { OfflineStateCard } from "@/components/ui/LiquidGlass";
 import {
-  ErrorBanner,
   GlassCard,
   GradientButton,
   LoadingSkeleton,
@@ -14,10 +14,10 @@ import { cancelOrder, fetchOrderDetail } from "@/lib/api";
 import type { OrderResponse, OrderStatus } from "@/lib/types";
 
 const LIFECYCLE_STEPS: { key: OrderStatus; label: string }[] = [
-  { key: "placed", label: "Ordered" },
+  { key: "placed", label: "Placed" },
   { key: "accepted", label: "Accepted" },
   { key: "preparing", label: "Preparing" },
-  { key: "out_for_delivery", label: "On the Way" },
+  { key: "out_for_delivery", label: "On the way" },
   { key: "delivered", label: "Delivered" },
 ];
 
@@ -38,7 +38,7 @@ export default function OrderTrackingPage() {
       setOrder(data);
       setError(null);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Could not load order.");
+      setError(err instanceof Error ? err.message : "Could not load this order.");
     } finally {
       setLoading(false);
     }
@@ -73,17 +73,30 @@ export default function OrderTrackingPage() {
   if (!token) {
     return (
       <GlassCard strong className="mx-auto max-w-lg p-10 text-center">
-        <h1 className="text-2xl font-extrabold text-ink">Track Order</h1>
-        <p className="mt-2 text-sm text-ink-muted">Sign in to view your order status.</p>
+        <h1 className="text-2xl font-extrabold text-graphite">Order details</h1>
+        <p className="mt-2 text-sm text-graphite-muted">Sign in to view your order status.</p>
         <Link href="/profile" className="mt-6 inline-block">
-          <GradientButton>Go to Profile →</GradientButton>
+          <GradientButton>Sign in →</GradientButton>
         </Link>
       </GlassCard>
     );
   }
 
   if (loading) return <LoadingSkeleton className="mx-auto h-96 max-w-2xl" />;
-  if (error || !order) return <ErrorBanner message={error ?? "Order not found."} />;
+  if (error || !order) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-4">
+        <Link href="/orders" className="liquid-pill inline-flex rounded-full px-4 py-1.5 text-xs font-semibold text-graphite-muted">
+          ← Back to Orders
+        </Link>
+        <OfflineStateCard
+          title="Couldn't load this order"
+          message={error ?? "We couldn't find that order right now."}
+          onRetry={() => void loadOrder()}
+        />
+      </div>
+    );
+  }
 
   const activeIdx = LIFECYCLE_STEPS.findIndex((s) => s.key === order.status);
   const isCancelled = order.status === "cancelled";
@@ -91,22 +104,22 @@ export default function OrderTrackingPage() {
 
   return (
     <div className="mx-auto max-w-2xl space-y-5">
-      <div className="animate-rise-in flex items-center justify-between gap-3">
+      <div className="animate-rise-in flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-mint">
-            Live Status
-          </p>
-          <h1 className="mt-1 text-3xl font-extrabold tracking-[-0.03em] text-ink">
-            Track Order
+          <Link href="/orders" className="text-xs font-semibold text-brand hover:underline">
+            ← All orders
+          </Link>
+          <h1 className="mt-1 text-3xl font-extrabold tracking-[-0.03em] text-graphite">
+            Order status
           </h1>
-          <p className="mt-1 font-mono text-xs text-ink-muted">
+          <p className="mt-0.5 tabular-nums text-xs text-graphite-muted">
             Order #{order.id.slice(0, 8).toUpperCase()}
           </p>
         </div>
         <button
           type="button"
           onClick={() => void loadOrder()}
-          className="liquid-pill rounded-full px-4 py-2 text-xs font-bold text-ink transition hover:bg-white"
+          className="liquid-pill rounded-full px-4 py-2 text-xs font-bold text-graphite hover:bg-pearl"
         >
           Refresh
         </button>
@@ -115,19 +128,19 @@ export default function OrderTrackingPage() {
       <GlassCard strong className="animate-rise-delay-1 space-y-6 p-6">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-ink-muted">
-              Current State
+            <p className="text-xs font-semibold uppercase tracking-wider text-graphite-muted">
+              Current status
             </p>
-            <h2 className="mt-0.5 text-2xl font-extrabold capitalize text-ink">
+            <h2 className="mt-0.5 text-2xl font-extrabold capitalize text-graphite">
               {order.status.replaceAll("_", " ")}
             </h2>
           </div>
           {order.estimated_eta_minutes !== null && !isCancelled && (
-            <div className="rounded-2xl bg-emerald-50/90 px-4 py-2.5 text-right ring-1 ring-emerald-200/80">
-              <p className="text-[11px] font-semibold text-emerald-700">
-                ETA {order.eta_is_estimated ? "(est.)" : ""}
+            <div className="rounded-2xl border border-success/25 bg-emerald-50 px-4 py-2.5 text-right">
+              <p className="text-[11px] font-semibold text-success">
+                Estimated arrival
               </p>
-              <p className="tabular-nums text-xl font-extrabold text-emerald-950">
+              <p className="tabular-nums text-xl font-extrabold text-graphite">
                 ~{order.estimated_eta_minutes} min
               </p>
             </div>
@@ -135,8 +148,8 @@ export default function OrderTrackingPage() {
         </div>
 
         {isCancelled ? (
-          <div className="rounded-2xl bg-rose-50 p-4 text-sm font-semibold text-rose-800 ring-1 ring-rose-200">
-            This order was cancelled.
+          <div className="rounded-2xl border border-brand/25 bg-blush p-4 text-sm font-semibold text-brand-deep">
+            This order has been cancelled.
           </div>
         ) : (
           <ol className="grid grid-cols-5 gap-2">
@@ -146,19 +159,19 @@ export default function OrderTrackingPage() {
               return (
                 <li key={step.key} className="flex flex-col items-center text-center">
                   <span
-                    className={`flex h-10 w-10 items-center justify-center rounded-full text-xs font-bold transition-all ${
+                    className={`flex h-9 w-9 items-center justify-center rounded-full text-xs font-bold transition-all sm:h-10 sm:w-10 ${
                       isCurrent
-                        ? "accent-gradient text-white shadow-accent scale-110"
+                        ? "bg-brand text-white shadow-accent scale-105"
                         : done
-                          ? "accent-mint text-white shadow-mint"
-                          : "bg-black/[0.05] text-ink-muted/60"
+                          ? "bg-success text-white"
+                          : "bg-pearl text-graphite-muted ring-1 ring-line"
                     }`}
                   >
                     {done ? "✓" : idx + 1}
                   </span>
                   <span
-                    className={`mt-2 text-[11px] font-semibold ${
-                      done ? "text-ink" : "text-ink-muted/60"
+                    className={`mt-2 text-[10px] font-semibold sm:text-[11px] ${
+                      done ? "text-graphite" : "text-graphite-muted"
                     }`}
                   >
                     {step.label}
@@ -169,65 +182,45 @@ export default function OrderTrackingPage() {
           </ol>
         )}
 
-        <p className="rounded-2xl bg-black/[0.025] px-4 py-3 text-xs leading-relaxed text-ink-muted">
-          Status updates are read directly from PostgreSQL (no simulated GPS progress).
-          Delivering to: <strong className="text-ink">{order.delivery_address}</strong>
+        <p className="rounded-xl bg-pearl px-4 py-3 text-xs leading-relaxed text-graphite-muted">
+          Delivering to: <strong className="text-graphite">{order.delivery_address}</strong>
+          {order.eta_is_estimated && " · Arrival time is an estimate."}
         </p>
       </GlassCard>
 
       <GlassCard className="space-y-3 p-6">
-        <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-ink-muted">
-          Items
+        <h3 className="text-xs font-bold uppercase tracking-wider text-graphite-muted">
+          Items ordered
         </h3>
-        <ul className="divide-y divide-black/[0.06] text-sm">
+        <ul className="divide-y divide-line text-sm">
           {order.items.map((it) => (
             <li key={it.dish_id} className="flex justify-between py-2.5">
-              <span className="font-medium text-ink">
-                <span className="tabular-nums mr-1.5 font-bold text-ink-muted">
+              <span className="font-medium text-graphite">
+                <span className="tabular-nums mr-1.5 font-bold text-graphite-muted">
                   {it.quantity}×
                 </span>
                 {it.dish_name_snapshot}
               </span>
-              <span className="tabular-nums font-bold text-ink">
+              <span className="tabular-nums font-bold text-graphite">
                 ₹{it.line_total_inr}
               </span>
             </li>
           ))}
         </ul>
-        <div className="flex justify-between border-t border-black/[0.06] pt-3 text-base font-extrabold text-ink">
+        <div className="flex justify-between border-t border-line pt-3 text-base font-extrabold text-graphite">
           <span>Total</span>
-          <span className="tabular-nums accent-text">₹{order.total_inr}</span>
+          <span className="tabular-nums text-brand">₹{order.total_inr}</span>
         </div>
       </GlassCard>
-
-      {order.events.length > 0 && (
-        <GlassCard className="space-y-2.5 p-6">
-          <h3 className="text-xs font-bold uppercase tracking-[0.14em] text-ink-muted">
-            Timeline Log
-          </h3>
-          <ul className="space-y-2 text-xs text-ink-muted">
-            {order.events.map((ev, i) => (
-              <li key={`${ev.event_type}-${i}`} className="flex justify-between gap-2">
-                <span className="font-semibold capitalize text-ink">
-                  {ev.event_type.replaceAll("_", " ")}
-                </span>
-                <span className="tabular-nums">
-                  {new Date(ev.created_at).toLocaleString()}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </GlassCard>
-      )}
 
       {canCancel && (
         <button
           type="button"
           disabled={cancelling}
           onClick={() => void handleCancel()}
-          className="w-full rounded-full border border-rose-200 bg-rose-50/90 px-5 py-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:opacity-50"
+          className="btn-blush w-full rounded-full py-3 text-sm font-semibold disabled:opacity-50"
         >
-          {cancelling ? "Cancelling…" : "Cancel Order"}
+          {cancelling ? "Cancelling…" : "Cancel order"}
         </button>
       )}
     </div>

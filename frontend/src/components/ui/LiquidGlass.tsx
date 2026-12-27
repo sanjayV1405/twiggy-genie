@@ -2,12 +2,6 @@
 
 import type { ReactNode } from "react";
 
-/**
- * Layer 3 — Liquid Glass Interaction Primitives.
- * Reserved strictly for floating chrome, navigation, action buttons, and sheets.
- * Content cards use solid crisp white surfaces so food photography remains the hero.
- */
-
 export function GlassButton({
   children,
   className = "",
@@ -29,7 +23,7 @@ export function GlassButton({
       disabled={disabled}
       onClick={onClick}
       aria-label={ariaLabel}
-      className={`glass-chrome glass-specular ease-spring inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-graphite transition-[transform,box-shadow,background-color] duration-150 hover:bg-white/95 hover:shadow-glass-hover active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EE4D2D]/60 focus-visible:ring-offset-2 ${className}`}
+      className={`btn-blush ease-spring inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition-[transform,background-color] duration-150 active:scale-[0.97] disabled:pointer-events-none disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/55 focus-visible:ring-offset-2 ${className}`}
     >
       {children}
     </button>
@@ -55,16 +49,13 @@ export function GlassIconButton({
       disabled={disabled}
       onClick={onClick}
       aria-label={ariaLabel}
-      className={`glass-chrome glass-specular ease-spring inline-flex h-10 w-10 items-center justify-center rounded-full text-graphite transition-[transform,box-shadow] duration-150 hover:bg-white active:scale-[0.94] disabled:pointer-events-none disabled:opacity-45 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#EE4D2D]/60 ${className}`}
+      className={`glass-chrome glass-specular ease-spring inline-flex h-10 w-10 items-center justify-center rounded-full text-graphite transition-[transform,background-color] duration-150 hover:bg-white active:scale-[0.94] disabled:pointer-events-none disabled:opacity-45 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand/55 ${className}`}
     >
       {children}
     </button>
   );
 }
 
-/**
- * Refined ceramic plate frame for featured cuisine photography.
- */
 export function CeramicPlate({
   children,
   className = "",
@@ -83,11 +74,8 @@ export function CeramicPlate({
   );
 }
 
-/**
- * Friendly offline / network error state with Retry and navigation CTA.
- */
 export function OfflineStateCard({
-  title = "We couldn't reach our kitchens right now",
+  title = "Couldn't load restaurants right now",
   message = "Please check your connection and try again in a moment.",
   onRetry,
   action,
@@ -100,9 +88,9 @@ export function OfflineStateCard({
   return (
     <div
       role="alert"
-      className="surface-card flex flex-col items-center rounded-[24px] px-6 py-10 text-center"
+      className="surface-card flex flex-col items-center rounded-[18px] px-6 py-10 text-center"
     >
-      <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-orange-50 text-xl font-bold text-[#EE4D2D] ring-1 ring-orange-200/70">
+      <span className="inline-flex h-12 w-12 items-center justify-center rounded-full bg-blush text-lg font-bold text-brand">
         !
       </span>
       <h2 className="mt-4 text-lg font-extrabold tracking-tight text-graphite">
@@ -114,7 +102,7 @@ export function OfflineStateCard({
           <button
             type="button"
             onClick={onRetry}
-            className="accent-gradient rounded-full px-5 py-2.5 text-xs font-bold text-white shadow-accent transition hover:brightness-105 active:scale-[0.97]"
+            className="btn-primary rounded-full px-5 py-2.5 text-xs font-bold transition active:scale-[0.97]"
           >
             Try again
           </button>

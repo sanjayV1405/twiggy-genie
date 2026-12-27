@@ -5,9 +5,9 @@ import { CartProvider } from "@/context/CartContext";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Twiggy Genie — Your Cravings. Our Intelligence.",
+  title: "Twiggy Genie — Order Delicious Food",
   description:
-    "Next-generation AI food companion with liquid-glass discovery, deterministic dietary safety, official MCP tools, and explicit order confirmation.",
+    "Discover great restaurants, browse real menus, manage your cart, and order food easily with Twiggy Genie.",
 };
 
 export default function RootLayout({
@@ -17,7 +17,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="font-sans antialiased selection:bg-orange-200/70 selection:text-ink">
+      <body className="font-sans antialiased selection:bg-blush selection:text-brand-deep">
         <AuthProvider>
           <CartProvider>
             <AppShell>{children}</AppShell>

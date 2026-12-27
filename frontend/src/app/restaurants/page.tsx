@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { OfflineStateCard } from "@/components/ui/LiquidGlass";
 import { LoadingSkeleton } from "@/components/ui/Primitives";
 import { CuisineVisualBanner } from "@/components/ui/Visuals";
@@ -24,7 +24,7 @@ const CUISINES = [
 ];
 const DIETS = [
   { value: "", label: "All" },
-  { value: "veg", label: "Pure Veg" },
+  { value: "veg", label: "Veg" },
   { value: "jain", label: "Jain" },
   { value: "eggetarian", label: "Egg" },
 ];
@@ -38,6 +38,7 @@ function RestaurantsContent() {
   const [minRating, setMinRating] = useState<string>("");
   const [maxPriceBand, setMaxPriceBand] = useState<string>("");
   const [maxEta, setMaxEta] = useState<string>("");
+  const [query, setQuery] = useState("");
   const [items, setItems] = useState<RestaurantSummary[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -92,30 +93,53 @@ function RestaurantsContent() {
     };
   }, [city, cuisine, diet, minRating, maxPriceBand, maxEta, page, retryKey]);
 
+  const filteredItems = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (r) =>
+        r.name.toLowerCase().includes(q) ||
+        r.cuisine.toLowerCase().includes(q)
+    );
+  }, [items, query]);
+
   return (
     <div className="space-y-6">
       <div className="animate-rise-in flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold tracking-[-0.03em] text-graphite sm:text-4xl">
-            Explore Restaurants
+            Explore restaurants
           </h1>
           <p className="mt-1 text-sm text-graphite-muted">
             {loading
-              ? "Loading open kitchens…"
-              : `${total} open restaurant(s) matching your filters`}
+              ? "Finding open kitchens…"
+              : error
+                ? "Restaurant list temporarily unavailable"
+                : `${total} open restaurant(s) available`}
           </p>
         </div>
         <Link
           href="/chat"
-          className="accent-gradient inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-bold text-white shadow-accent transition hover:brightness-105"
+          className="btn-blush inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 text-xs font-bold transition active:scale-[0.97]"
         >
-          Ask Genie instead →
+          Ask Genie for help →
         </Link>
       </div>
 
-      {/* Clean Filter Bar */}
-      <div className="surface-card space-y-4 rounded-[20px] p-4 sm:p-5">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Simple Filter Surface */}
+      <div className="surface-card space-y-4 rounded-[18px] p-4 sm:p-5">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          <input
+            id="explore-search"
+            name="search"
+            type="text"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Filter by name…"
+            aria-label="Filter restaurants by name"
+            className="rounded-xl border border-line bg-pearl px-3.5 py-2.5 text-sm font-medium text-graphite placeholder:text-graphite-muted/80 focus:outline-none focus:ring-2 focus:ring-brand/35 lg:col-span-2"
+          />
+
           <select
             id="explore-city"
             name="city"
@@ -125,7 +149,7 @@ function RestaurantsContent() {
               setPage(1);
             }}
             aria-label="Filter by city"
-            className="rounded-xl border border-black/[0.08] bg-pearl px-3.5 py-2.5 text-sm font-medium text-graphite focus:outline-none focus:ring-2 focus:ring-[#EE4D2D]/40"
+            className="rounded-xl border border-line bg-pearl px-3.5 py-2.5 text-sm font-medium text-graphite focus:outline-none focus:ring-2 focus:ring-brand/35"
           >
             {CITIES.map((c) => (
               <option key={c || "all"} value={c}>
@@ -143,7 +167,7 @@ function RestaurantsContent() {
               setPage(1);
             }}
             aria-label="Filter by minimum rating"
-            className="rounded-xl border border-black/[0.08] bg-pearl px-3.5 py-2.5 text-sm font-medium text-graphite focus:outline-none focus:ring-2 focus:ring-[#EE4D2D]/40"
+            className="rounded-xl border border-line bg-pearl px-3.5 py-2.5 text-sm font-medium text-graphite focus:outline-none focus:ring-2 focus:ring-brand/35"
           >
             <option value="">Any rating</option>
             <option value="3.5">3.5+ ★</option>
@@ -160,33 +184,16 @@ function RestaurantsContent() {
               setPage(1);
             }}
             aria-label="Filter by price range"
-            className="rounded-xl border border-black/[0.08] bg-pearl px-3.5 py-2.5 text-sm font-medium text-graphite focus:outline-none focus:ring-2 focus:ring-[#EE4D2D]/40"
+            className="rounded-xl border border-line bg-pearl px-3.5 py-2.5 text-sm font-medium text-graphite focus:outline-none focus:ring-2 focus:ring-brand/35"
           >
             <option value="">Any price</option>
             <option value="1">₹ Budget</option>
             <option value="2">₹₹ Moderate</option>
             <option value="3">₹₹₹ Premium</option>
           </select>
-
-          <select
-            id="explore-eta"
-            name="maxEta"
-            value={maxEta}
-            onChange={(e) => {
-              setMaxEta(e.target.value);
-              setPage(1);
-            }}
-            aria-label="Filter by delivery ETA"
-            className="rounded-xl border border-black/[0.08] bg-pearl px-3.5 py-2.5 text-sm font-medium text-graphite focus:outline-none focus:ring-2 focus:ring-[#EE4D2D]/40"
-          >
-            <option value="">Any ETA</option>
-            <option value="35">Under 35 min</option>
-            <option value="45">Under 45 min</option>
-            <option value="60">Under 60 min</option>
-          </select>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 border-t border-black/[0.05] pt-3">
+        <div className="flex flex-wrap items-center gap-2 border-t border-line pt-3">
           {DIETS.map((d) => (
             <button
               key={d.value || "all"}
@@ -197,14 +204,31 @@ function RestaurantsContent() {
               }}
               className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
                 diet === d.value
-                  ? "bg-graphite text-white"
-                  : "border border-black/[0.08] bg-white text-graphite-muted hover:text-graphite"
+                  ? "bg-brand text-white"
+                  : "border border-line bg-white text-graphite-muted hover:text-graphite"
               }`}
             >
               {d.label}
             </button>
           ))}
-          <div className="no-scrollbar flex w-full gap-2 overflow-x-auto pt-1 sm:w-auto sm:pt-0">
+          <select
+            id="explore-eta"
+            name="maxEta"
+            value={maxEta}
+            onChange={(e) => {
+              setMaxEta(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter by delivery time"
+            className="rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-bold text-graphite focus:outline-none focus:ring-2 focus:ring-brand/35"
+          >
+            <option value="">Any ETA</option>
+            <option value="35">Under 35 min</option>
+            <option value="45">Under 45 min</option>
+            <option value="60">Under 60 min</option>
+          </select>
+
+          <div className="no-scrollbar flex w-full gap-2 overflow-x-auto pt-1">
             {CUISINES.map((c) => (
               <button
                 key={c || "all"}
@@ -215,7 +239,7 @@ function RestaurantsContent() {
                 }}
                 className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                   cuisine === c
-                    ? "bg-orange-50 text-[#EE4D2D] ring-1 ring-orange-200"
+                    ? "bg-blush text-brand-deep ring-1 ring-brand/25"
                     : "bg-pearl text-graphite-muted hover:bg-neutral-100 hover:text-graphite"
                 }`}
               >
@@ -227,29 +251,25 @@ function RestaurantsContent() {
       </div>
 
       {error ? (
-        <OfflineStateCard
-          title="Couldn't load restaurants right now"
-          message="We couldn't connect to our kitchen directory. Please check your connection and try again."
-          onRetry={() => setRetryKey((k) => k + 1)}
-        />
+        <OfflineStateCard onRetry={() => setRetryKey((k) => k + 1)} />
       ) : loading ? (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 6 }).map((_, i) => (
             <LoadingSkeleton key={i} className="h-64" />
           ))}
         </div>
-      ) : items.length === 0 ? (
-        <div className="surface-card rounded-[20px] p-12 text-center">
-          <p className="text-lg font-extrabold text-graphite">No matching kitchens</p>
+      ) : filteredItems.length === 0 ? (
+        <div className="surface-card rounded-[18px] p-12 text-center">
+          <p className="text-lg font-extrabold text-graphite">No matching restaurants</p>
           <p className="mt-1.5 text-sm text-graphite-muted">
             Try clearing a filter or exploring another city.
           </p>
         </div>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map((r) => (
+          {filteredItems.map((r) => (
             <Link key={r.id} href={`/restaurants/${r.id}`} className="group">
-              <article className="surface-card ease-spring overflow-hidden rounded-[20px] transition-all duration-200 group-hover:-translate-y-1 group-hover:shadow-glass-hover">
+              <article className="surface-card ease-spring overflow-hidden rounded-[18px] transition-[transform,box-shadow] duration-200 group-hover:-translate-y-1 group-hover:shadow-glass-hover">
                 <CuisineVisualBanner
                   cuisine={r.cuisine}
                   seed={r.id}
@@ -257,9 +277,9 @@ function RestaurantsContent() {
                   label={r.cuisine}
                   badge={`★ ${r.rating.toFixed(1)}`}
                 />
-                <div className="space-y-1.5 p-4">
+                <div className="space-y-1 p-4">
                   <div className="flex items-start justify-between gap-2">
-                    <h2 className="truncate text-base font-extrabold tracking-tight text-graphite transition-colors group-hover:text-[#EE4D2D]">
+                    <h2 className="truncate text-base font-bold text-graphite transition-colors group-hover:text-brand">
                       {r.name}
                     </h2>
                     <span className="tabular-nums shrink-0 text-xs font-bold text-graphite-muted">
@@ -269,7 +289,7 @@ function RestaurantsContent() {
                   <p className="tabular-nums text-xs font-medium text-graphite-muted">
                     {r.city} · ~{r.estimated_eta_minutes} min
                     {r.eta_is_estimated ? " (est.)" : ""} ·{" "}
-                    <span className="font-semibold text-emerald-700">Open</span>
+                    <span className="font-semibold text-success">Open now</span>
                   </p>
                 </div>
               </article>
@@ -278,7 +298,7 @@ function RestaurantsContent() {
         </div>
       )}
 
-      {totalPages > 1 && (
+      {totalPages > 1 && !error && (
         <div className="flex items-center justify-center gap-3 pt-2">
           <button
             type="button"
